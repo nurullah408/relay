@@ -1,3 +1,5 @@
+using Relay.Api.Endpoints;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -11,6 +13,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapWebhookEndpoints();
 
 app.UseHttpsRedirection();
 
