@@ -1,3 +1,5 @@
+using Relay.Api.Endpoints.DTO;
+
 namespace Relay.Api.Endpoints;
 
 public static class WebhookEndpointRoutes
@@ -8,16 +10,15 @@ public static class WebhookEndpointRoutes
     {
         var group = app.MapGroup("/api/endpoints").WithTags("Webhook Endpoints");
 
-        group.MapGet("/", () =>
+        group.MapGet("/", (WebhookEndpointService service) =>
         {
-            return Results.Ok(Endpoints);
+            return Results.Ok(service.GetAll());
         });
 
-        group.MapPost("/", (CreateEndpointRequest request) =>
+        group.MapPost("/", (CreateEndpointRequest request, WebhookEndpointService service) =>
         {
-            var endpoint = new WebhookEndpoint { Name = request.Name, Url = request.Url };
 
-            Endpoints.Add(endpoint);
+            var endpoint = service.Create(request);
 
             return Results.Created(
                 $"/api/endpoints/{endpoint.Id}",
@@ -25,9 +26,9 @@ public static class WebhookEndpointRoutes
             );
         });
 
-        group.MapGet("/{id:guid}", (Guid id) =>
+        group.MapGet("/{id:guid}", (Guid id, WebhookEndpointService service) =>
         {
-            var endpoint = Endpoints.FirstOrDefault(endpoint => endpoint.Id == id);
+            var endpoint = service.GetById(id);
 
             if (endpoint is null)
             {
@@ -35,6 +36,28 @@ public static class WebhookEndpointRoutes
             }
 
             return Results.Ok(endpoint);
+        });
+
+        group.MapPut("/{id:guid}", (Guid Id, UpdateEndpointRequest request, WebhookEndpointService service) =>
+        {
+            var updated = service.Update(Id, request);
+
+            if (updated is null)
+            {
+                return Results.NotFound();
+            }
+            return Results.Accepted();
+        });
+
+        group.MapDelete("/{id:guid}", (Guid Id, WebhookEndpointService service) =>
+        {
+            var isDeleted = service.Delete(Id);
+
+            if (isDeleted is null)
+            {
+                return Results.NotFound();
+            }
+            return Results.Accepted();
         });
 
     }
